@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ultimate Christmas Bible Escape</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Mountains+of+Christmas:wght@400;700&family=Lato:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --red: #8f1d24; /* Deep Classic Red */
+            --green: #1a472a; /* Forest Green */
+            --gold: #d4af37; /* Metallic Gold */
+            --cream: #f8f5e6;
+            --dark: #2c1810;
+        }
+
+        * {
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        body {
+            font-family: 'Lato', sans-serif;
+            background: radial-gradient(circle, var(--green) 0%, #0f2b19 100%);
+            color: var(--dark);
+            margin: 0;
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow-x: hidden;
+            transition: background-color 0.3s;
+        }
+
+        /* Animations for Penalty */
+        @keyframes shake {
+            10%, 90% { transform: translate3d(-2px, 0, 0); }
+            20%, 80% { transform: translate3d(4px, 0, 0); }
+            30%, 50%, 70% { transform: translate3d(-6px, 0, 0); }
+            40%, 60% { transform: translate3d(6px, 0, 0); }
+        }
+
+        .shake-screen {
+            animation: shake 0.5s cubic-bezier(.36,.07,.19,.97) both;
+        }
+
+        .penalty-flash {
+            animation: redFlash 0.5s ease-in-out;
+        }
+
+        @keyframes redFlash {
+            0% { box-shadow: inset 0 0 0 0 transparent; }
+            50% { box-shadow: inset 0 0 100px 50px rgba(143, 29, 36, 0.8); }
+            100% { box-shadow: inset 0 0 0 0 transparent; }
+        }
+
+        /* Container */
+        .game-wrapper {
+            background-color: var(--cream);
+            width: 100%;
+            max-width: 900px;
+            border-radius: 15px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+            border: 8px solid var(--red);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Header */
+        header {
+            background: var(--red);
+            color: var(--gold);
+            padding: 20px;
+            text-align: center;
+            border-bottom: 5px solid var(--gold);
+            position: relative;
+        }
+
+        h1 {
+            font-family: 'Mountains of Christmas', cursive;
+            margin: 0;
+            font-size: 2.5rem;
+            text-shadow: 2px 2px 0px rgba(0,0,0,0.3);
+        }
+
+        .subtitle {
+            font-family: 'Cinzel', serif;
+            font-size: 0.9rem;
+            letter-spacing: 2px;
+            margin-top: 5px;
+            color: #fff;
+            opacity: 0.9;
+        }
+
+        /* Screens */
+        .screen {
+            padding: 30px;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            animation: fadeIn 0.5s ease-in;
+        }
+        
+        .screen.active { display: flex; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Intro Styling */
+        .intro-text {
+            text-align: center;
+            font-size: 1.2rem;
+            line-height: 1.6;
+            max-width: 600px;
+            margin-bottom: 30px;
+        }
+
+        .btn-large {
+            background: linear-gradient(to bottom, var(--green), #0f2b19);
+            color: #fff;
+            border: 2px solid var(--gold);
+            padding: 15px 50px;
+            font-size: 1.4rem;
+            border-radius: 50px;
+            font-family: 'Cinzel', serif;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+        
+        .btn-large:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 20px var(--gold);
+        }
+
+        /* Game Grid */
+        .timer-bar {
+            background: var(--dark);
+            color: var(--gold);
+            padding: 10px 30px;
+            border-radius: 10px;
+            font-family: 'Courier New', monospace;
+            font-weight: bold;
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            border: 1px solid var(--gold);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .penalty-text {
+            color: #e74c3c;
+            font-size: 0.8em;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            width: 100%;
+            max-width: 600px;
+        }
+
+        .puzzle-box {
+            aspect-ratio: 1;
+            background: var(--red);
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            position: relative;
+            box-shadow: inset 0 0 20px rgba(0,0,0,0.3);
+            border: 2px solid #b34048;
+            transition: transform 0.2s;
+        }
+
+        .puzzle-box:hover { transform: translateY(-3px); }
+
+        .puzzle-box::before {
+            /* Ribbon effect */
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border: 2px dashed rgba(255,255,255,0.3);
+            border-radius: 10px;
+            pointer-events: none;
+        }
+
+        .box-num {
+            font-family: 'Cinzel', serif;
+            font-size: 2rem;
+            color: rgba(255,255,255,0.8);
+        }
+
+        /* Solved State */
+        .puzzle-box.solved {
+            background: var(--green);
+            border-color: var(--gold);
+            cursor: default;
+        }
+        
+        .puzzle-box.solved .box-num { display: none; }
+        
+        .clue-reveal {
+            font-family: 'Cinzel', serif;
+            font-size: 2.5rem;
+            color: var(--gold);
+            font-weight: bold;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+            animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0); }
+            80% { transform: scale(1.2); }
+            100% { transform: scale(1); }
+        }
+
+        /* Final Lock Section */
+        .final-lock-section {
+            margin-top: 30px;
+            background: #fff;
+            padding: 20px;
+            border-radius: 10px;
+            border: 2px dashed var(--dark);
+            width: 100%;
+            text-align: center;
+        }
+
+        .lock-input {
+            width: 100%;
+            max-width: 400px;
+            padding: 15px;
+            font-size: 1.2rem;
+            text-align: center;
+            letter-spacing: 5px;
+            border: 2px solid var(--red);
+            border-radius: 5px;
+            margin-top: 10px;
+            text-transform: uppercase;
+            font-family: monospace;
+        }
+
+        /* Modal */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.85);
+            z-index: 100;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            backdrop-filter: blur(5px);
+        }
+
+        .modal-card {
+            background: var(--cream);
+            width: 90%;
+            max-width: 500px;
+            padding: 0;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 0 30px var(--gold);
+            position: relative;
+        }
+
+        .modal-header {
+            background: var(--red);
+            color: white;
+            padding: 15px;
+            text-align: center;
+            font-family: 'Cinzel', serif;
+            font-size: 1.2rem;
+        }
+
+        .modal-body {
+            padding: 25px;
+            text-align: center;
+        }
+
+        .bible-icon { font-size: 3rem; margin-bottom: 10px; display: block; }
+
+        .challenge-text {
+            font-size: 1.1rem;
+            margin-bottom: 20px;
+            color: var(--dark);
+        }
+
+        .modal-input {
+            width: 80%;
+            padding: 10px;
+            font-size: 1.1rem;
+            margin-bottom: 15px;
+            text-align: center;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 10px; right: 15px;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        /* Success Message */
+        .secret-message-box {
+            background: var(--dark);
+            color: var(--gold);
+            padding: 30px;
+            border-radius: 10px;
+            font-family: 'Cinzel', serif;
+            font-size: 2rem;
+            margin: 20px 0;
+            border: 2px solid var(--gold);
+            text-shadow: 0 0 10px var(--red);
+            line-height: 1.4;
+        }
+
+        /* Snow */
+        .snowflake {
+            position: fixed;
+            top: -10px;
+            z-index: 9999;
+            color: #FFF;
+            font-size: 1em;
+            user-select: none;
+            pointer-events: none;
+        }
+
+        @media (max-width: 600px) {
+            h1 { font-size: 1.8rem; }
+            .grid { gap: 8px; }
+            .puzzle-box { border-radius: 8px; }
+            .clue-reveal { font-size: 1.5rem; }
+            .lock-input { font-size: 1rem; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="game-wrapper" id="gameWrapper">
+    <header>
+        <h1>Bible Escape: The Nativity</h1>
+        <div class="subtitle">Search the Scriptures • Find the Code • Unlock the Truth</div>
+    </header>
+
+    <!-- INTRO SCREEN -->
+    <div id="screen-intro" class="screen active">
+        <div class="intro-text">
+            <h2 style="font-family:'Cinzel', serif; color:var(--red);">INSTRUCTIONS</h2>
+            <ul style="text-align: left; margin: 20px auto; max-width: 400px;">
+                <li>📖 Use your Bible (Old & New Testament).</li>
+                <li>🔢 Solve 9 Puzzles to get code fragments.</li>
+                <li>⏱️ Timer counts <strong>UP</strong>. Lowest time wins!</li>
+                <li>⚠️ <strong>Penalty:</strong> Wrong answers add <strong>15 seconds</strong> to your time!</li>
+            </ul>
+        </div>
+        <button class="btn-large" onclick="startGame()">START TIMER</button>
+    </div>
+
+    <!-- GAME SCREEN -->
+    <div id="screen-game" class="screen">
+        <div class="timer-bar">
+            <i class="fas fa-stopwatch"></i> <span id="timer">00:00</span>
+            <span id="penalty-indicator" class="penalty-text">+15s PENALTY!</span>
+        </div>
+        
+        <div class="grid" id="puzzle-grid">
+            <!-- Grid generated by JS -->
+        </div>
+
+        <div class="final-lock-section">
+            <h3>🔐 The Master Lock</h3>
+            <p style="font-size: 0.9rem; margin-top:0;">Enter the code fragments from Puzzle 1 to 9 in order.</p>
+            <input type="text" id="master-lock-input" class="lock-input" placeholder="ENTER FULL CODE" autocomplete="off">
+            <br><br>
+            <button class="btn-large" style="font-size: 1rem; padding: 10px 30px;" onclick="checkMasterLock()">Unlock Message</button>
+            <div id="master-feedback" style="margin-top: 10px; font-weight: bold; height: 20px;"></div>
+        </div>
+    </div>
+
+    <!-- SUCCESS SCREEN -->
+    <div id="screen-success" class="screen">
+        <div style="font-size: 4rem;">🎄</div>
+        <h2 style="color: var(--green); font-family: 'Cinzel', serif;">ACCESS GRANTED</h2>
+        <p>You solved the escape room in:</p>
+        <div id="final-time-display" style="font-size: 3rem; font-weight: bold; color: var(--red); font-family: monospace;">00:00</div>
+        
+        <div class="secret-message-box" id="reward-display">
+            <!-- Message injected here -->
+        </div>
+        
+        <p>Merry Christmas!</p>
+        <button class="btn-large" onclick="location.reload()">Play Again</button>
+    </div>
+</div>
+
+<!-- PUZZLE MODAL -->
+<div id="modal-overlay" class="modal-overlay">
+    <div class="modal-card">
+        <div class="modal-header">
+            <span id="m-title">Puzzle #1</span>
+            <span class="close-btn" onclick="closeModal()">×</span>
+        </div>
+        <div class="modal-body">
+            <span class="bible-icon">📖</span>
+            <p id="m-question" class="challenge-text">Question...</p>
+            <input type="text" id="m-input" class="modal-input" placeholder="Your Answer" autocomplete="off">
+            <br>
+            <button class="btn-large" style="font-size: 1rem; padding: 10px 30px;" onclick="checkPuzzle()">Submit</button>
+            <div id="m-feedback" style="margin-top: 15px; font-weight: bold; min-height: 1.2em;"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // --- THE CODER CONFIGURATION ---
+    const secretRewardMessage = "Find instructions for the prize on a sticky note by the coffee maker";
+    
+    // --- PUZZLE DATA ---
+    const puzzles = [
+        {
+            id: 1,
+            title: "The Math of History",
+            question: "Look at Matthew 1:17. Find the number of generations from Abraham to David. ADD that to the number of gifts the Magi brought (Matthew 2:11). What is the total?",
+            answers: ["17", "seventeen"], // 14 + 3
+            codeFragment: "17"
+        },
+        {
+            id: 2,
+            title: "The Last Prophet",
+            question: "Go to the very last book of the Old Testament. Look at the name of the Prophet who wrote it. What is the LAST letter of his name?",
+            answers: ["i"], // Malachi
+            codeFragment: "I"
+        },
+        {
+            id: 3,
+            title: "Angelic Counting",
+            question: "Find the name of the angel sent to Mary in Luke 1:26. Count how many letters are in his name.",
+            answers: ["7", "seven"], // Gabriel
+            codeFragment: "7"
+        },
+        {
+            id: 4,
+            title: "Library Search",
+            question: "Find the book of Psalms. Now look at the book that comes immediately AFTER Psalms. What is the FIRST letter of that book's name?",
+            answers: ["p"], // Proverbs
+            codeFragment: "P"
+        },
+        {
+            id: 5,
+            title: "City of David",
+            question: "Luke 2:4 mentions the town where Joseph went. Count the number of letters in that town's name.",
+            answers: ["9", "nine"], // Bethlehem
+            codeFragment: "9"
+        },
+        // --- UPDATED HARDER RIDDLES START HERE ---
+        {
+            id: 6,
+            title: "The Sign",
+            question: "Find the Old Testament prophecy in Isaiah that says a virgin will conceive and give birth to a son called Immanuel. Enter the Chapter and Verse numbers together (Example: for John 3:16, enter 316).",
+            answers: ["714", "7:14"], // Isaiah 7:14
+            codeFragment: "7"
+        },
+        {
+            id: 7,
+            title: "The Name Above Names",
+            question: "Find the FIRST verse in the Book of Luke where the name 'Jesus' is mentioned. Enter the Chapter and Verse numbers together.",
+            answers: ["131", "1:31"], // Luke 1:31
+            codeFragment: "1"
+        },
+        {
+            id: 8,
+            title: "God's Timing",
+            question: "Find the verse in Galatians that says 'God sent his Son, born of a woman, born under the law.' Enter the Chapter and Verse numbers together.",
+            answers: ["44", "4:4"], // Galatians 4:4
+            codeFragment: "4"
+        },
+        {
+            id: 9,
+            title: "Word Made Flesh",
+            question: "Find the verse in the Book of John where it says 'The Word became flesh and made his dwelling among us.' Enter the Chapter and Verse numbers together.",
+            answers: ["114", "1:14"], // John 1:14
+            codeFragment: "1"
+        }
+    ];
+
+    // The Master Code is the combination of all fragments
+    const masterCode = puzzles.map(p => p.codeFragment).join("");
+
+    // --- DEBUGGING: PRINT ANSWERS ---
+    console.log("%c SPOILER ALERT: PUZZLE ANSWERS ", "background: #c0392b; color: white; font-size: 20px; font-weight: bold; padding: 5px;");
+    puzzles.forEach(p => {
+        console.log(`Puzzle ${p.id}: ${p.answers[0]} (Code: ${p.codeFragment})`);
+    });
+    console.log(`%c MASTER CODE: ${masterCode} `, "background: #27ae60; color: white; font-size: 16px; font-weight: bold;");
+
+
+    // --- GAME STATE ---
+    let solvedState = new Array(9).fill(false);
+    let currentPuzzleIndex = -1;
+    let timerInterval;
+    let elapsedTime = 0; // Seconds elapsed
+
+    // --- DOM ELEMENTS ---
+    const timerDisplay = document.getElementById('timer');
+    const penaltyIndicator = document.getElementById('penalty-indicator');
+    const gameWrapper = document.getElementById('gameWrapper');
+    const introScreen = document.getElementById('screen-intro');
+    const gameScreen = document.getElementById('screen-game');
+    const successScreen = document.getElementById('screen-success');
+
+    // --- INITIALIZATION ---
+    function startGame() {
+        introScreen.classList.remove('active');
+        gameScreen.classList.add('active');
+        renderGrid();
+        startTimer();
+    }
+
+    function renderGrid() {
+        const grid = document.getElementById('puzzle-grid');
+        grid.innerHTML = '';
+        puzzles.forEach((p, index) => {
+            const box = document.createElement('div');
+            box.className = 'puzzle-box';
+            box.id = `box-${index}`;
+            box.onclick = () => openPuzzle(index);
+            
+            // Content
+            if(solvedState[index]) {
+                box.classList.add('solved');
+                box.innerHTML = `<div class="clue-reveal">${p.codeFragment}</div>`;
+            } else {
+                box.innerHTML = `<div class="box-num">${index + 1}</div>`;
+            }
+            grid.appendChild(box);
+        });
+    }
+
+    // --- TIMER & PENALTY ---
+    function startTimer() {
+        updateTimerDisplay();
+        timerInterval = setInterval(() => {
+            elapsedTime++;
+            updateTimerDisplay();
+        }, 1000);
+    }
+
+    function updateTimerDisplay() {
+        const mins = Math.floor(elapsedTime / 60).toString().padStart(2, '0');
+        const secs = (elapsedTime % 60).toString().padStart(2, '0');
+        timerDisplay.innerText = `${mins}:${secs}`;
+    }
+
+    function applyPenalty() {
+        // ADD time (bad thing in a speedrun)
+        elapsedTime += 15;
+        updateTimerDisplay();
+
+        // Visual Effects
+        gameWrapper.classList.add('shake-screen');
+        document.body.classList.add('penalty-flash');
+        penaltyIndicator.style.opacity = '1';
+
+        setTimeout(() => {
+            gameWrapper.classList.remove('shake-screen');
+            document.body.classList.remove('penalty-flash');
+            penaltyIndicator.style.opacity = '0';
+        }, 600);
+    }
+
+    function gameWin() {
+        clearInterval(timerInterval);
+        gameScreen.classList.remove('active');
+        successScreen.classList.add('active');
+        document.getElementById('final-time-display').innerText = timerDisplay.innerText;
+        document.getElementById('reward-display').innerText = secretRewardMessage;
+        launchConfetti();
+    }
+
+    // --- MODAL LOGIC ---
+    const modalOverlay = document.getElementById('modal-overlay');
+    const mTitle = document.getElementById('m-title');
+    const mQuestion = document.getElementById('m-question');
+    const mInput = document.getElementById('m-input');
+    const mFeedback = document.getElementById('m-feedback');
+
+    function openPuzzle(index) {
+        if(solvedState[index]) return; // Don't re-open solved puzzles
+        
+        currentPuzzleIndex = index;
+        const p = puzzles[index];
+        
+        mTitle.innerText = `Puzzle #${index + 1}: ${p.title}`;
+        mQuestion.innerText = p.question;
+        mInput.value = '';
+        mFeedback.innerText = '';
+        mFeedback.style.color = 'black';
+        
+        modalOverlay.style.display = 'flex';
+        mInput.focus();
+    }
+
+    function closeModal() {
+        modalOverlay.style.display = 'none';
+        currentPuzzleIndex = -1;
+    }
+
+    function checkPuzzle() {
+        if(currentPuzzleIndex === -1) return;
+        
+        const p = puzzles[currentPuzzleIndex];
+        // Remove spaces and punctuation for flexible matching (e.g. 7:14 -> 714)
+        let userVal = mInput.value.trim().toLowerCase();
+        let userValStripped = userVal.replace(/[^a-z0-9]/g, '');
+
+        // Check against raw answers OR stripped answers
+        const isCorrect = p.answers.some(ans => {
+            return ans === userVal || ans.replace(/[^a-z0-9]/g, '') === userValStripped;
+        });
+        
+        if(isCorrect) {
+            // Correct
+            mFeedback.style.color = 'var(--green)';
+            mFeedback.innerText = "CORRECT! Revealing fragment...";
+            solvedState[currentPuzzleIndex] = true;
+            
+            setTimeout(() => {
+                closeModal();
+                renderGrid(); // Updates the box to show the code fragment
+            }, 1000);
+        } else {
+            // Incorrect
+            applyPenalty();
+            mFeedback.style.color = '#c0392b';
+            mFeedback.innerText = "INCORRECT! +15 Seconds added!";
+            mInput.value = "";
+            mInput.focus();
+        }
+    }
+
+    // Allow Enter key in modal
+    mInput.addEventListener("keypress", function(event) {
+        if (event.key === "Enter") checkPuzzle();
+    });
+
+    // --- FINAL LOCK LOGIC ---
+    function checkMasterLock() {
+        const input = document.getElementById('master-lock-input');
+        const feedback = document.getElementById('master-feedback');
+        // Remove spaces and make uppercase
+        const guess = input.value.replace(/\s+/g, '').toUpperCase();
+        
+        if(guess === masterCode) {
+            gameWin();
+        } else {
+            applyPenalty();
+            feedback.style.color = '#c0392b';
+            feedback.innerText = "ACCESS DENIED. +15s Penalty!";
+        }
+    }
+
+    // Allow Enter key in master lock
+    document.getElementById('master-lock-input').addEventListener("keypress", function(event) {
+        if (event.key === "Enter") checkMasterLock();
+    });
+
+    // --- SNOW EFFECT (Simple JS Injection) ---
+    function createSnow() {
+        const snow = document.createElement('div');
+        snow.innerHTML = '❄';
+        snow.className = 'snowflake';
+        snow.style.left = Math.random() * 100 + 'vw';
+        snow.style.animationDuration = Math.random() * 3 + 2 + 's';
+        snow.style.opacity = Math.random();
+        snow.style.fontSize = Math.random() * 10 + 10 + 'px';
+        
+        document.body.appendChild(snow);
+        
+        // Animate manually
+        let top = -50;
+        const interval = setInterval(() => {
+            top += 2;
+            snow.style.top = top + 'px';
+            if(top > window.innerHeight) {
+                clearInterval(interval);
+                snow.remove();
+            }
+        }, 20);
+    }
+    
+    // Create snow every 300ms
+    setInterval(createSnow, 300);
+
+    // --- CONFETTI (Simple) ---
+    function launchConfetti() {
+        for(let i=0; i<100; i++) {
+            const c = document.createElement('div');
+            c.style.position = 'fixed';
+            c.style.width = '10px';
+            c.style.height = '10px';
+            c.style.backgroundColor = ['#d4af37', '#8f1d24', '#1a472a', '#fff'][Math.floor(Math.random()*4)];
+            c.style.left = Math.random() * 100 + 'vw';
+            c.style.top = '-10px';
+            c.style.zIndex = '2000';
+            document.body.appendChild(c);
+            
+            let speedY = Math.random() * 5 + 2;
+            let speedX = (Math.random() - 0.5) * 4;
+            let top = 0;
+            let left = parseFloat(c.style.left);
+            
+            const fall = setInterval(() => {
+                top += speedY;
+                left += speedX;
+                c.style.top = top + 'px';
+                c.style.left = left + 'px';
+                c.style.transform = `rotate(${top}deg)`;
+                
+                if(top > window.innerHeight) {
+                    clearInterval(fall);
+                    c.remove();
+                }
+            }, 20);
+        }
+    }
+
+</script>
+</body>
+</html>
